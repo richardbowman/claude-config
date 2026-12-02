@@ -117,10 +117,20 @@ done
 # ---------------------------------------------------------------------------
 # 3. Core brews
 # ---------------------------------------------------------------------------
-log "Core brews: git, fnm, gh, podman, googleworkspace-cli"
-for f in git fnm gh podman googleworkspace-cli; do
+log "Core brews: git, fnm, gh, podman, coreutils, googleworkspace-cli"
+for f in git fnm gh podman coreutils googleworkspace-cli; do
   brew_formula "$f"
 done
+
+# Provide GNU `timeout` on PATH (coreutils installs it as `gtimeout`) so shell
+# scripts and agents calling `timeout` on macOS don't hit exit 127.
+BREW_PREFIX="$(brew --prefix)"
+if [[ -x "$BREW_PREFIX/bin/gtimeout" && ! -e "$BREW_PREFIX/bin/timeout" ]]; then
+  log "Symlinking $BREW_PREFIX/bin/timeout -> gtimeout"
+  ln -s "$BREW_PREFIX/bin/gtimeout" "$BREW_PREFIX/bin/timeout"
+elif [[ -e "$BREW_PREFIX/bin/timeout" ]]; then
+  ok "timeout (already on PATH at $BREW_PREFIX/bin/timeout)"
+fi
 
 # ---------------------------------------------------------------------------
 # 4. Node via fnm

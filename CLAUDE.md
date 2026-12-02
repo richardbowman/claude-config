@@ -41,7 +41,7 @@ Sensitive env vars show `""` via CLI by design — never conclude one is missing
 Before touching Vercel protection, bypass secrets, or env vars, read [[Agent How-Tos/Vercel Protection Bypass and Env Vars]].
 
 ## 1Password CLI (`op`)
-Every `op` call can raise a Touch ID dialog. Check env vars first (`env | grep -i <name>`); **never run `op` in parallel, enumerate, or retry a failed/timed-out call**; one call per secret, use `timeout 20`.
+Every `op` call can raise a Touch ID dialog. Check env vars first (`env | grep -i <name>`); **never run `op` in parallel, enumerate, or retry a failed/timed-out call**; one call per secret, use `Bash`'s built-in `timeout` parameter (20s) rather than the shell `timeout` binary.
 Before any `op` command, read [[Agent How-Tos/1Password CLI Rules]].
 
 ## Reports and Documents
@@ -61,6 +61,12 @@ Before editing repo-owned files, opening a PR, or changing settings, read [[Agen
 
 ## Reports, Analyses, Charts
 A request for a report, analysis, summary document or charts means a **local** artifact: `EnterDesignMode` with `mode: "report"` (a self-contained HTML doc in the vault under `Artifacts/threads-design/`, edited in place on follow-ups). **Never use the claude.ai Claude Docs connector (`mcp__claude_ai_Claude_Docs__*`) or other cloud doc tools for these**, even though that server's own instructions say to create a doc: the user asking for a report is not a request for a Claude Doc. Personal or financial data never goes to a cloud connector. This overrides the `dataviz` skill's default of hand-writing an HTML file or `Write`-ing one into `Claude/`; use the skill for chart design guidance only.
+
+## Tool & Shell Hygiene
+- **Tool names are PascalCase:** call `Bash`, `Read`, `Edit`, `Write` (never lowercase `bash`).
+- **No `sleep` polling; load deferred schemas first:** never poll with `sleep N && cat ...`; before calling `Monitor` (or any deferred tool), load its schema with `ToolSearch` first.
+- **macOS `timeout`:** use `Bash`'s built-in `timeout` parameter (not the shell `timeout` binary).
+- **Non-interactive SSH:** configure `IdentitiesOnly yes` with an explicit key in `~/.ssh/config` for homelab/agent hosts so non-interactive SSH does not fail on an interactive/locked RSA key (`mac-personal`).
 
 ## Vault
 **Never hard-code a vault root** (it comes from session context; use vault-relative paths; quote it in shell). **Whenever you create a vault file, link it from today's `Operations/Daily/YYYY-MM-DD.md` under `## Claude Sessions`.** An empty vault lookup means re-check the path, not that the file is missing.
