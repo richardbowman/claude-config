@@ -1,6 +1,9 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { classify, verdict, effectiveLimits, parseVmStat, parseSwapUsed, countProcesses, type Snapshot } from "./heavy-guard.ts";
+import { classify, verdict, effectiveLimits, parseVmStat, parseSwapUsed, countProcesses, formatBlockMessage, recordConsecutiveBlock, type Snapshot } from "./heavy-guard.ts";
 import { parseEtime, parsePs, findOrphanBrowsers, withChildren, findWorktreeOrphans } from "./orphan-reaper.ts";
 
 const noScript = () => null;
@@ -176,4 +179,27 @@ test("orphan-reaper: only old, orphaned test browsers are targeted (never real C
   assert.deepEqual(roots.map((p) => p.pid), [10]);
   assert.deepEqual(withChildren(roots, procs).map((p) => p.pid).sort(), [10, 11]);
   assert.deepEqual(findWorktreeOrphans(procs).map((p) => p.pid), [16]);
+});
+
+test("heavy-guard: formatBlockMessage includes tq offload command and escalates on repeat blocks", () => {
+  const snap: Snapshot = { availableGB: 2.1, swapUsedGB: 4.0, burstRunning: 0, servicesRunning: 0, browsersRunning: 0, reservedByOther: false };
+  const first = formatBlockMessage("only 2.1 GB memory available (need >= 3 GB)", snap, 1);
+  assert.match(first, /tq-check/);
+  assert.match(first, /tq submit/);
+  assert.doesNotMatch(first, /Repeated block/);
+
+  const second = formatBlockMessage("only 2.1 GB memory available (need >= 3 GB)", snap, 2);
+  assert.match(second, /Repeated block \(#2 in 60s\): STOP retrying locally/);
+});
+
+test("heavy-guard: recordConsecutiveBlock increments within 60s window and resets after", () => {
+  const dir = mkdtempSync(join(tmpdir(), "hg-test-"));
+  try {
+    assert.equal(recordConsecutiveBlock("sess-1", dir, 1000), 1);
+    assert.equal(recordConsecutiveBlock("sess-1", dir, 20_000), 2);
+    assert.equal(recordConsecutiveBlock("sess-1", dir, 50_000), 3);
+    assert.equal(recordConsecutiveBlock("sess-1", dir, 120_000), 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
