@@ -56,7 +56,7 @@ Before using Google Workspace, read [[Agent How-Tos/Google Workspace Tools]].
 Before writing a script or probing an API, read [[Agent How-Tos/Scripting and API Probing]].
 
 ## Repos, PRs, Settings
-Repo is the source of truth for repo-owned files: isolated worktree on a feature branch, normal commits/PRs, preserve unrelated changes; vault copies are optional mirrors (no bridge publishing unless asked). Inside a git worktree (`.claude/worktrees/*` or `~/.geode/worktrees/*`), operate on `$PWD`/relative paths and never `cd` into or target the parent repo checkout. For `Read` on large files or images, pass `offset`/`limit` on large text files, prefer `browser_snapshot` over `browser_screenshot`, and downscale large PNGs before `Read`. After opening a PR on a Vercel project, watch the preview deploy and smoke-test it without asking. `~/.claude/settings.json` and `CLAUDE.md` are symlinks into the `claude-config` repo (`realpath` to find it).
+Repo is the source of truth for repo-owned files: isolated worktree on a feature branch, normal commits/PRs, preserve unrelated changes; vault copies are optional mirrors (no bridge publishing unless asked). After opening a PR on a Vercel project, watch the preview deploy and smoke-test it without asking. `~/.claude/settings.json` and `CLAUDE.md` are symlinks into the `claude-config` repo (`realpath` to find it).
 Before editing repo-owned files, opening a PR, or changing settings, read [[Agent How-Tos/Repository and PR Workflow]].
 
 ## Reports, Analyses, Charts

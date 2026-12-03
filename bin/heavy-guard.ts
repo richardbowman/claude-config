@@ -324,40 +324,7 @@ function describe(s: Snapshot): string {
 }
 
 const WAIT_HINT =
-  "Offload heavy checks to the homelab first (`tq-check` / `tq submit --repo <org/repo> --sha <sha> --profile <p> --wait`, or `ssh dev-builder`). If you must run locally, wait without bypassing: poll with a Monitor until-loop (load Monitor via ToolSearch first), e.g. `until node ~/claude-config/bin/heavy-guard.ts --check; do sleep 20; done`, then retry. Close browsers (`browser_close`) and `nextdev stop` when done.";
-
-const BLOCK_WINDOW_MS = 60_000;
-
-export function recordConsecutiveBlock(
-  sessionKey: string,
-  stateDir: string = STATE_DIR,
-  nowMs: number = Date.now(),
-): number {
-  const safeKey = sessionKey.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 64) || "unknown";
-  const file = join(stateDir, `blocks-${safeKey}.json`);
-  let count = 1;
-  try {
-    if (existsSync(file)) {
-      const prev = JSON.parse(readFileSync(file, "utf8"));
-      if (typeof prev?.lastAt === "number" && nowMs - prev.lastAt <= BLOCK_WINDOW_MS && typeof prev?.count === "number") {
-        count = prev.count + 1;
-      }
-    }
-    mkdirSync(stateDir, { recursive: true });
-    writeFileSync(file, JSON.stringify({ count, lastAt: nowMs }));
-  } catch {
-    // best effort
-  }
-  return count;
-}
-
-export function formatBlockMessage(why: string, s: Snapshot, consecutiveCount: number = 1): string {
-  const repeatLine =
-    consecutiveCount >= 2
-      ? `\nRepeated block (#${consecutiveCount} in 60s): STOP retrying locally — offload to homelab (\`tq-check\` / \`tq submit\` / \`ssh dev-builder\`) or yield instead of looping.`
-      : "";
-  return `BLOCKED by heavy-guard: ${why}.\nMachine state: ${describe(s)}\nThis Mac has 16 GB; an earlier unguarded parallel run used ~36 GB and crashed it.${repeatLine}\n${WAIT_HINT}\n`;
-}
+  "Offload heavy checks to the homelab first (`tq-check` / `tq submit --repo <org/repo> --sha <sha> --profile <p> --wait`, or `ssh dev-builder`). If you must run locally, wait, do not bypass: poll with a Monitor until-loop, e.g. `until node ~/claude-config/bin/heavy-guard.ts --check; do sleep 20; done`, then retry. Run heavy work one job at a time; close browsers (browser_close / browser.close()) and `nextdev stop` when done.";
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
@@ -394,8 +361,9 @@ async function main(): Promise<number> {
     }
     return 0;
   }
-  const consecutiveCount = recordConsecutiveBlock(me, STATE_DIR);
-  process.stderr.write(formatBlockMessage(why, s, consecutiveCount));
+  process.stderr.write(
+    `BLOCKED by heavy-guard: ${why}.\nMachine state: ${describe(s)}\nThis Mac has 16 GB; an earlier unguarded parallel run used ~36 GB and crashed it.\n${WAIT_HINT}\n`,
+  );
   return 2;
 }
 
