@@ -41,7 +41,7 @@ Sensitive env vars show `""` via CLI by design — never conclude one is missing
 Before touching Vercel protection, bypass secrets, or env vars, read [[Agent How-Tos/Vercel Protection Bypass and Env Vars]].
 
 ## 1Password CLI (`op`)
-Every `op` call can raise a Touch ID dialog. Check env vars first (`env | grep -i <name>`); **never run `op` in parallel, enumerate, or retry a failed/timed-out call**; one call per secret, use `timeout 20`.
+Every `op` call can raise a Touch ID dialog. Check env vars first (`env | grep -i <name>`); **never run `op` in parallel, enumerate, or retry a failed/timed-out call**; one call per secret, use `Bash`'s built-in `timeout` parameter (20s) rather than the shell `timeout` binary.
 Before any `op` command, read [[Agent How-Tos/1Password CLI Rules]].
 
 ## Reports and Documents
