@@ -324,7 +324,7 @@ function describe(s: Snapshot): string {
 }
 
 const WAIT_HINT =
-  "Wait, do not bypass: poll with a Monitor until-loop, e.g. `until node ~/claude-config/bin/heavy-guard.ts --check; do sleep 20; done`, then retry. Run heavy work one job at a time; close browsers (browser_close / browser.close()) and `nextdev stop` when done.";
+  "Offload heavy checks to the homelab first (`tq-check` / `tq submit --repo <org/repo> --sha <sha> --profile <p> --wait`, or `ssh dev-builder`). If you must run locally, wait, do not bypass: poll with a Monitor until-loop, e.g. `until node ~/claude-config/bin/heavy-guard.ts --check; do sleep 20; done`, then retry. Run heavy work one job at a time; close browsers (browser_close / browser.close()) and `nextdev stop` when done.";
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
